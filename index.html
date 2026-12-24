@@ -422,24 +422,36 @@
       }
       const bindTap = (id, fn) => { const n = document.getElementById(id); if (n) n.addEventListener('click', (e) => { try { fn(e); } catch (err) { showToast('操作失敗: ' + (err?.message || err)); } }); };
       function bindEvents() {
-        bindTap('settingsBtn', () => el.settingsPopover?.classList.toggle('open'));
-        bindTap('closeSettingsBtn', () => el.settingsPopover?.classList.remove('open'));
-        bindTap('saveSettingsBtn', () => { persist(); el.settingsPopover?.classList.remove('open'); showToast(`已套用 ${thresholds.greenMax}° / ${thresholds.amberMax}° / ${thresholds.redMax}°`); });
-        bindTap('resetThresholdsBtn', () => { Object.assign(thresholds, DEFAULT_THRESHOLDS); syncSettingsUI(); persist(); showToast('已恢復預設 10° / 30° / 65°'); });
-        ['green','amber','red'].forEach(k => el[`${k}Slider`]?.addEventListener('input', (e) => { normalizeThresholds(`${k}Max`, e.target.value); syncSettingsUI(); persist(); }));
-        bindTap('freezeBtn', () => { state.frozen = !state.frozen; updateCalUI(); showToast(state.frozen ? '已凍結峰值紀錄（停車防側柱）' : '已解除凍結，恢復紀錄'); });
-        bindTap('zeroBtn', () => { if (state.hasMotionSample) state.refG = Object.assign({}, state.rawG); state.fusedRoll = state.rollDeg = state.maxL = state.maxR = 0; persist(); updateCalUI(); showToast(state.refG ? '已鎖定支架 3D 仰角基準' : '已記錄歸零（請先切實車 GPS）'); });
-        bindTap('gainBtn', () => { state.gainIdx = (state.gainIdx + 1) % GAINS.length; persist(); updateCalUI(); showToast(`傾角倍率已切換為 ${getGain().toFixed(2)}x`); });
-        bindTap('invertBtn', () => { state.invertSign = state.invertSign === 1 ? -1 : 1; state.fusedRoll = state.maxL = state.maxR = 0; persist(); updateCalUI(); showToast(state.invertSign === -1 ? '已切換左右反相' : '已恢復預設左右方向'); });
-        bindTap('resetPeakBtn', () => { state.maxSpeed = state.maxL = state.maxR = 0; showToast('已重設 MAX 紀錄'); });
-        bindTap('clearCalBtn', () => { clearSaved(); state.refG = null; state.fusedRoll = 0; state.invertSign = 1; state.gainIdx = 0; Object.assign(thresholds, DEFAULT_THRESHOLDS); syncSettingsUI(); updateCalUI(); showToast('已清除校準與自訂色階'); });
-        bindTap('toggleModeBtn', async (e) => { state.liveMode = !state.liveMode; const btn = e.currentTarget; if (state.liveMode) { btn?.classList.add('active'); if (btn) btn.textContent = '切換模擬模式'; showToast('維持支架仰角後按「歸零校準 ZERO」'); await enableLiveSensors(); } else { btn?.classList.remove('active'); if (btn) btn.textContent = '切換實車 GPS'; disableLiveSensors(); state.lastGpsTs = 0; state.gpsAccuracy = null; state.gpsError = false; showToast('已切換模擬模式'); } updateGpsIndicator(); });
-        bindTap('wakeBtn', async () => { const btn = document.getElementById('wakeBtn'); try { if (!state.wakeLock && 'wakeLock' in navigator) { state.wakeLock = await navigator.wakeLock.request('screen'); btn?.classList.add('active'); if (btn) btn.textContent = '常亮: 開'; showToast('螢幕常亮已開啟'); } else if (state.wakeLock) { await state.wakeLock.release(); state.wakeLock = null; btn?.classList.remove('active'); if (btn) btn.textContent = '常亮: 關'; showToast('螢幕常亮已關閉'); } else showToast('此瀏覽器不支援螢幕常亮鎖定'); } catch (_) { showToast('無法啟用螢幕常亮（需在前台且 HTTPS）'); } });
-        bindTap('fsBtn', async () => { try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.(); else await document.exitFullscreen?.(); } catch (_) { showToast('此裝置不支援全螢幕 API'); } });
-        window.addEventListener('orientationchange', updateCalUI); window.screen?.orientation?.addEventListener?.('change', updateCalUI);
-      }
-      syncSettingsUI(); updateCalUI(); updateGpsIndicator(); bindEvents(); requestAnimationFrame(frameLoop);
-    })();
-  </script>
+  bindTap('settingsBtn', () => el.settingsPopover?.classList.toggle('open'));
+  bindTap('closeSettingsBtn', () => el.settingsPopover?.classList.remove('open'));
+  bindTap('saveSettingsBtn', () => { persist(); el.settingsPopover?.classList.remove('open'); showToast(`已套用 ${thresholds.greenMax}° / ${thresholds.amberMax}° / ${thresholds.redMax}°`); });
+  bindTap('resetThresholdsBtn', () => { Object.assign(thresholds, DEFAULT_THRESHOLDS); syncSettingsUI(); persist(); showToast('已恢復預設 10° / 30° / 65°'); });
+  ['green','amber','red'].forEach(k => el[`${k}Slider`]?.addEventListener('input', (e) => { normalizeThresholds(`${k}Max`, e.target.value); syncSettingsUI(); persist(); }));
+  bindTap('freezeBtn', () => { state.frozen = !state.frozen; updateCalUI(); showToast(state.frozen ? '已凍結峰值紀錄（停車防側柱）' : '已解除凍結，恢復紀錄'); });
+  bindTap('zeroBtn', () => {
+    if (state.liveMode && state.hasMotionSample) {
+      state.refG = Object.assign({}, state.rawG);
+      state.fusedRoll = state.rollDeg = state.maxL = state.maxR = 0;
+      persist();
+      updateCalUI();
+      showToast('已鎖定支架 3D 仰角基準');
+    } else {
+      state.fusedRoll = state.rollDeg = state.maxL = state.maxR = 0;
+      updateCalUI();
+      showToast(state.liveMode ? '尚未收到感測器資料，請確認權限或晃動手機' : '模擬模式下已重設歸零');
+    }
+  });
+  bindTap('gainBtn', () => { state.gainIdx = (state.gainIdx + 1) % GAINS.length; persist(); updateCalUI(); showToast(`傾角倍率已切換為 ${getGain().toFixed(2)}x`); });
+  bindTap('invertBtn', () => { state.invertSign = state.invertSign === 1 ? -1 : 1; state.fusedRoll = state.maxL = state.maxR = 0; persist(); updateCalUI(); showToast(state.invertSign === -1 ? '已切換左右反相' : '已恢復預設左右方向'); });
+  bindTap('resetPeakBtn', () => { state.maxSpeed = state.maxL = state.maxR = 0; showToast('已重設 MAX 紀錄'); });
+  bindTap('clearCalBtn', () => { clearSaved(); state.refG = null; state.fusedRoll = 0; state.invertSign = 1; state.gainIdx = 0; Object.assign(thresholds, DEFAULT_THRESHOLDS); syncSettingsUI(); updateCalUI(); showToast('已清除校準與自訂色階'); });
+  bindTap('toggleModeBtn', async (e) => { state.liveMode = !state.liveMode; const btn = e.currentTarget; if (state.liveMode) { btn?.classList.add('active'); if (btn) btn.textContent = '切換模擬模式'; showToast('維持支架仰角後按「歸零校準 ZERO」'); await enableLiveSensors(); } else { btn?.classList.remove('active'); if (btn) btn.textContent = '切換實車 GPS'; disableLiveSensors(); state.lastGpsTs = 0; state.gpsAccuracy = null; state.gpsError = false; showToast('已切換模擬模式'); } updateGpsIndicator(); });
+  bindTap('wakeBtn', async () => { const btn = document.getElementById('wakeBtn'); try { if (!state.wakeLock && 'wakeLock' in navigator) { state.wakeLock = await navigator.wakeLock.request('screen'); btn?.classList.add('active'); if (btn) btn.textContent = '常亮: 開'; showToast('螢幕常亮已開啟'); } else if (state.wakeLock) { await state.wakeLock.release(); state.wakeLock = null; btn?.classList.remove('active'); if (btn) btn.textContent = '常亮: 關'; showToast('螢幕常亮已關閉'); } else showToast('此瀏覽器不支援螢幕常亮鎖定'); } catch (_) { showToast('無法啟用螢幕常亮（需在前台且 HTTPS）'); } });
+  bindTap('fsBtn', async () => { try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.(); else await document.exitFullscreen?.(); } catch (_) { showToast('此裝置不支援全螢幕 API'); } });
+  window.addEventListener('orientationchange', updateCalUI); window.screen?.orientation?.addEventListener?.('change', updateCalUI);
+}
+syncSettingsUI(); updateCalUI(); updateGpsIndicator(); bindEvents(); requestAnimationFrame(frameLoop);
+})();
+</script>
 </body>
 </html>
