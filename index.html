@@ -227,6 +227,9 @@
         if (key === 'greenMax') { thresholds.greenMax = Math.max(1, Math.min(73, v)); if (thresholds.amberMax <= thresholds.greenMax) thresholds.amberMax = thresholds.greenMax + 1; if (thresholds.redMax <= thresholds.amberMax) thresholds.redMax = Math.min(75, thresholds.amberMax + 1); }
         else if (key === 'amberMax') { thresholds.amberMax = Math.max(thresholds.greenMax + 1, Math.min(74, v)); if (thresholds.redMax <= thresholds.amberMax) thresholds.redMax = Math.min(75, thresholds.amberMax + 1); }
         else { thresholds.redMax = Math.max(thresholds.amberMax + 1, Math.min(75, v)); }
+        thresholds.greenMax = Math.max(1, Math.min(thresholds.amberMax - 1, thresholds.greenMax));
+        thresholds.amberMax = Math.max(thresholds.greenMax + 1, Math.min(thresholds.redMax - 1, thresholds.amberMax));
+        thresholds.redMax = Math.max(thresholds.amberMax + 1, Math.min(75, thresholds.redMax));
       }
       normalizeThresholds('redMax', thresholds.redMax);
       const state = { liveMode: false, frozen: false, speed: 0, maxSpeed: 0, maxL: 0, maxR: 0, latG: 0, lonG: 0, maxG: 0, rollDeg: 0, smoothRoll: 0, refG: saved.refG || null, invertSign: saved.invertSign === -1 ? -1 : 1, gainIdx: typeof saved.gainIdx === 'number' ? saved.gainIdx % GAINS.length : 0, hasMotionSample: false, rawG: { x: 0, y: 0, z: 0 }, lastTiltRoll: 0, prevG: null, gravityEst: { x: 0, y: 0, z: 0 }, filteredLatG: 0, filteredLonG: 0, gpsAccuracy: null, lastGpsTs: 0, gpsError: false, wakeLock: null, gpsWatchId: null, simT: 0, lastFrameTs: 0 };
@@ -277,20 +280,30 @@
       }
       const applyDeadzone = (v, dz) => Math.abs(v) <= dz ? 0 : (v > 0 ? v - dz : v + dz);
       function computeRefRollDeg(curG, ang) {
-        const nCur = Math.hypot(curG.x, curG.y, curG.z); if (nCur < 2) return state.lastTiltRoll;
-        const ux = curG.x / nCur, uy = curG.y / nCur, uz = curG.z / nCur, ref = state.refG, nRef = ref ? Math.hypot(ref.x, ref.y, ref.z) : 0;
-        let rx = ang === 90 || ang === 270 ? 0 : 1, ry = ang === 90 ? 1 : (ang === 270 ? -1 : 0), rz = 0;
-        if (ref && nRef > 2) { rx = ref.x / nRef; ry = ref.y / nRef; rz = ref.z / nRef; }
-        const lx = ang === 90 || ang === 270 ? 0 : 1, ly = ang === 90 ? 1 : (ang === 270 ? -1 : 0), lz = 0;
-        let vx = ly * rz - lz * ry, vy = lz * rx - lx * rz, vz = lx * ry - ly * rx; const vLen = Math.hypot(vx, vy, vz) || 1;
-        vx /= vLen; vy /= vLen; vz /= vLen;
-        const denom = Math.max(0.25, Math.abs(ux * vx + uy * vy + uz * vz) * 0.75 + Math.max(0, ux * rx + uy * ry + uz * rz) * 0.25);
-        return ((Math.atan2(ux * lx + uy * ly + uz * lz, denom) * 180) / Math.PI) * state.invertSign;
+        const nCur = Math.hypot(curG.x, curG.y, curG.z);
+        if (nCur < 2) return state.lastTiltRoll;
+        const ux = curG.x / nCur, uy = curG.y / nCur, uz = curG.z / nCur;
+        const lx = (ang === 90 || ang === 270) ? 0 : 1, ly = ang === 90 ? 1 : (ang === 270 ? -1 : 0), lz = 0;
+        let nx = 0, ny = 0, nz = 1;
+        const ref = state.refG, nRef = ref ? Math.hypot(ref.x, ref.y, ref.z) : 0;
+        if (ref && nRef > 2) {
+          const rx = ref.x / nRef, ry = ref.y / nRef, rz = ref.z / nRef;
+          const dotL = rx * lx + ry * ly + rz * lz;
+          nx = rx - dotL * lx; ny = ry - dotL * ly; nz = rz - dotL * lz;
+          const nLen = Math.hypot(nx, ny, nz);
+          if (nLen > 0.05) { nx /= nLen; ny /= nLen; nz /= nLen; }
+          else { nx = 0; ny = (ang === 90 || ang === 270) ? 0 : 1; nz = (ang === 90 || ang === 270) ? 1 : 0; }
+        } else {
+          nx = 0; ny = (ang === 90 || ang === 270) ? 0 : 1; nz = (ang === 90 || ang === 270) ? 1 : 0;
+        }
+        const latVal = ux * lx + uy * ly + uz * lz, refVal = ux * nx + uy * ny + uz * nz;
+        return ((Math.atan2(latVal, Math.hypot(refVal, 1e-4)) * 180) / Math.PI) * state.invertSign;
       }
       function onDeviceMotion(e) {
         if (!state.liveMode || !e.accelerationIncludingGravity) return;
         const g = e.accelerationIncludingGravity; state.hasMotionSample = true;
-        const curG = { x: g.x || 0, y: g.y || 0, z: g.z || 0 }; state.rawG = curG; const ang = getScreenAngle(), cap = thresholds.redMax;
+        const curG = { x: g.x || 0, y: g.y || 0, z: g.z || 0 }; state.rawG = curG;
+        const ang = getScreenAngle(), cap = Math.max(20, Math.min(75, thresholds.redMax || 65));
         const targetRoll = Math.max(-cap, Math.min(cap, (state.lastTiltRoll = computeRefRollDeg(curG, ang)) * getGain()));
         state.smoothRoll = Math.max(-cap, Math.min(cap, state.smoothRoll + Math.max(-6, Math.min(6, targetRoll - state.smoothRoll)) * 0.55));
         state.rollDeg = state.smoothRoll;
@@ -325,7 +338,7 @@
         gCtx.fillStyle = 'rgba(229, 0, 18, 0.28)'; gCtx.beginPath(); gCtx.arc(bx, by, 21, 0, Math.PI * 2); gCtx.fill(); gCtx.fillStyle = '#e50012'; gCtx.beginPath(); gCtx.arc(bx, by, 12, 0, Math.PI * 2); gCtx.fill(); gCtx.restore();
       }
       function drawLeanArc() {
-        if (!leanCtx || !el.leanCanvas) return; const w = el.leanCanvas.width, h = el.leanCanvas.height, radius = Math.min(w * 0.42, h - 22), baseRad = -Math.PI / 2, cap = thresholds.redMax;
+        if (!leanCtx || !el.leanCanvas) return; const w = el.leanCanvas.width, h = el.leanCanvas.height, radius = Math.min(w * 0.42, h - 22), baseRad = -Math.PI / 2, cap = Math.max(20, Math.min(75, thresholds.redMax || 65));
         leanCtx.clearRect(0, 0, w, h); leanCtx.save(); leanCtx.translate(w / 2, h - 14);
         const toRad = (deg) => baseRad + (Math.max(-cap, Math.min(cap, deg)) * Math.PI) / 180;
         [[-cap,-thresholds.amberMax,'rgba(229,0,18,0.24)'],[-thresholds.amberMax,-thresholds.greenMax,'rgba(255,159,10,0.24)'],[-thresholds.greenMax,thresholds.greenMax,'rgba(48,209,88,0.24)'],[thresholds.greenMax,thresholds.amberMax,'rgba(255,159,10,0.24)'],[thresholds.amberMax,cap,'rgba(229,0,18,0.24)']].forEach(([d0,d1,col]) => { if (d1 > d0) { leanCtx.strokeStyle = col; leanCtx.lineWidth = 12; leanCtx.lineCap = 'butt'; leanCtx.beginPath(); leanCtx.arc(0, 0, radius, toRad(d0), toRad(d1)); leanCtx.stroke(); } });
