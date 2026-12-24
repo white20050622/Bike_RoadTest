@@ -368,7 +368,7 @@
         window.removeEventListener('devicemotion', onDeviceMotion);
         if (state.gpsWatchId !== null && 'geolocation' in navigator) { navigator.geolocation.clearWatch(state.gpsWatchId); state.gpsWatchId = null; }
       }
-     function drawLeanArc() {
+      function drawLeanArc() {
   if (!leanCtx || !el.leanCanvas) return;
   const w = el.leanCanvas.width, h = el.leanCanvas.height, radius = Math.min(w * 0.44, h - 24), baseRad = -Math.PI / 2;
   const cap = Math.max(20, Math.min(75, thresholds.redMax || 65));
