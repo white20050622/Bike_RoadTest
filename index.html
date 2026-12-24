@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" href="data:," />
+  <title>Honda CBR500R 智慧儀表板 v4</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --panel: #0b0b0d;
+      --line: #1f2024;
+      --text: #f5f5f7;
+      --muted: #8e8e93;
+      --honda-red: #e50012;
+      --amber: #ff9f0a;
+      --ok: #30d158;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+    }
+    .app {
+      display: grid;
+      grid-template-rows: 48px 1fr;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+    .topbar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      border-bottom: 1px solid var(--line);
+      gap: 8px;
+      font-size: 13px;
+      z-index: 20;
+    }
+    .topbar-left, .topbar-right { display: flex; align-items: center; gap: 7px; }
+    .clock { font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: 0.04em; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid #333;
+      color: var(--amber);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+      flex-shrink: 0;
+    }
+    .badge.gps-ok { color: var(--ok); border-color: rgba(48, 209, 88, 0.45); }
+    .badge.gps-ok .dot { background: var(--ok); }
+    .badge.gps-warn { color: var(--amber); border-color: rgba(255, 159, 10, 0.5); }
+    .badge.gps-warn .dot { background: var(--amber); }
+    .badge.gps-bad { color: #ff453a; border-color: rgba(255, 69, 58, 0.5); }
+    .badge.gps-bad .dot { background: #ff453a; }
+
+    button {
+      background: #141418;
+      color: var(--text);
+      border: 1px solid #2d2f36;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      white-space: nowrap;
+    }
+    button:active { transform: scale(0.97); }
+    button.active { border-color: var(--honda-red); color: #fff; background: rgba(229, 0, 18, 0.22); }
+    button.freeze-active { border-color: var(--amber); color: #ffd60a; background: rgba(255, 159, 10, 0.18); }
+
+    .settings-popover {
+      position: fixed;
+      top: 54px;
+      right: 12px;
+      width: min(360px, calc(100vw - 24px));
+      max-height: calc(100dvh - 68px);
+      overflow-y: auto;
+      background: rgba(14, 15, 19, 0.98);
+      border: 1px solid #2e313a;
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.75);
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 60;
+    }
+    .settings-popover.open { display: flex; }
+    .settings-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .zone-row {
+      background: #070709;
+      border: 1px solid #1d1f26;
+      border-radius: 12px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .zone-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .zone-label { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+    .zone-swatch { width: 9px; height: 9px; border-radius: 50%; }
+    .zone-range { color: var(--muted); font-size: 11px; }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--honda-red);
+      margin: 0;
+    }
+    .settings-foot {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr 1fr;
+      gap: 10px;
+      padding: 8px 10px;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .card-title {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      flex-shrink: 0;
+    }
+    canvas { height: auto; will-change: transform; }
+    #gCanvas { width: auto; max-width: 100%; max-height: min(290px, 48dvh); }
+    #leanCanvas { width: auto; max-width: 100%; max-height: min(145px, 24dvh); }
+    .speed-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      overflow: hidden;
+      gap: 4px;
+    }
+    .speed {
+      font-size: clamp(56px, min(14vw, 24dvh), 128px);
+      font-weight: 900;
+      line-height: 0.94;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+    }
+    .speed.stale { color: var(--amber); }
+    .unit-row { display: flex; align-items: center; gap: 8px; font-size: 11px; }
+    .unit { color: var(--honda-red); font-weight: 800; letter-spacing: 0.16em; }
+    .gps-note { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .lean-readout { display: flex; align-items: baseline; gap: 8px; }
+    .lean-deg { font-size: clamp(24px, 5dvh, 38px); font-weight: 800; font-variant-numeric: tabular-nums; transition: color 0.12s linear; }
+    .lean-dir { font-size: 12px; font-weight: 700; color: var(--amber); transition: color 0.12s linear; }
+    .stats-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    .stat {
+      background: #050507;
+      border: 1px solid #1b1c22;
+      border-radius: 10px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+    .stat span { display: block; font-size: 10px; color: var(--muted); }
+    .stat strong { font-size: 16px; transition: color 0.12s linear; }
+    .cal-box {
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      overflow: hidden;
+    }
+    .zero-btn {
+      width: 100%;
+      max-width: 248px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      border: 2px solid var(--honda-red);
+      background: linear-gradient(180deg, rgba(229, 0, 18, 0.28), rgba(229, 0, 18, 0.12));
+      color: #fff;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+    }
+    .cal-meta { font-size: 11px; color: var(--muted); line-height: 1.3; font-variant-numeric: tabular-nums; }
+    .debug-line { font-size: 10px; color: #6e7078; font-variant-numeric: tabular-nums; max-width: 248px; word-break: break-all; }
+    .sub-actions { display: flex; gap: 5px; width: 100%; max-width: 248px; flex-wrap: wrap; }
+    .sub-actions button { flex: 1 1 22%; padding: 6px 4px; font-size: 11px; }
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20, 20, 24, 0.96);
+      border: 1px solid var(--amber);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 99;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="clock" id="clock">--:--:--</span>
+        <span class="badge gps-warn" id="gpsBadge">
+          <span class="dot"></span>
+          <span id="gpsBadgeText">模擬動態中</span>
+        </span>
+      </div>
+      <div class="topbar-right">
+        <button id="toggleModeBtn" type="button">切換實車 GPS</button>
+        <button id="wakeBtn" type="button">常亮: 關</button>
+        <button id="settingsBtn" type="button">⚙ 設定</button>
+        <button id="fsBtn" type="button">⛶ 全螢幕</button>
+      </div>
+    </header>
+
+    <aside class="settings-popover" id="settingsPopover" aria-label="傾角顏色設定">
+      <div class="settings-head">
+        <span>傾角顏色範圍設定（同步連動）</span>
+        <button id="closeSettingsBtn" type="button">✕</button>
+      </div>
+
+      <div class="zone-row">
+        <div class="zone-top">
+          <span class="zone-label"><span class="zone-swatch" style="background:#30d158"></span>綠色上限</span>
+          <span class="zone-range" id="greenRangeText">0° ~ 10°</span>
+        </div>
+        <input id="greenSlider" type="range" min="1" max="73" step="1" value="10" />
+      </div>
+
+      <div class="zone-row">
+        <div class="zone-top">
+          <span class="zone-label"><span class="zone-swatch" style="background:#ff9f0a"></span>橘黃上限</span>
+          <span class="zone-range" id="amberRangeText">11° ~ 30°</span>
+        </div>
+        <input id="amberSlider" type="range" min="2" max="74" step="1" value="30" />
+      </div>
+
+      <div class="zone-row">
+        <div class="zone-top">
+          <span class="zone-label"><span class="zone-swatch" style="background:#e50012"></span>紅色上限</span>
+          <span class="zone-range" id="redRangeText">31° ~ 65°</span>
+        </div>
+        <input id="redSlider" type="range" min="3" max="75" step="1" value="65" />
+      </div>
+
+      <div class="settings-foot">
+        <button id="resetThresholdsBtn" type="button">恢復預設 10 / 30 / 65</button>
+        <button id="saveSettingsBtn" type="button" class="active">完成</button>
+      </div>
+    </aside>
+
+    <main class="grid">
+      <section class="card">
+        <div class="card-title">
+          <span>G 值動態球 (實車濾波)</span>
+          <span>MAX <strong id="maxG">0.00</strong>G</span>
+        </div>
+        <canvas id="gCanvas" width="320" height="320"></canvas>
+        <div class="stats-row">
+          <div class="stat"><span>側向 G</span><strong id="latG">0.00</strong></div>
+          <div class="stat"><span>總 G 值</span><strong id="totG">0.00</strong></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <span>GPS 時速</span>
+          <span>MAX <strong id="maxSpeed">0</strong> KM/H</span>
+        </div>
+        <div class="speed-wrap">
+          <div class="speed" id="speed">0</div>
+          <div class="unit-row">
+            <span class="unit">KM / H</span>
+            <span class="gps-note" id="gpsNote">SIM</span>
+          </div>
+          <canvas id="leanCanvas" width="420" height="170"></canvas>
+          <div class="lean-readout">
+            <span class="lean-deg" id="leanDeg">0°</span>
+            <span class="lean-dir" id="leanDir">CENTER</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <span>支架仰角補償</span>
+          <span id="calStatus">3D 基準</span>
+        </div>
+        <div class="cal-box">
+          <button class="zero-btn" id="zeroBtn" type="button">歸零校準 ZERO</button>
+          <div class="cal-meta" id="calMeta">維持支架仰角、車身停平後點擊歸零<br />傾角倍率: 1.00x</div>
+          <div class="debug-line" id="debugLine">REF:未校準 | ROLL:0</div>
+          <div class="sub-actions">
+            <button id="freezeBtn" type="button">凍結紀錄</button>
+            <button id="gainBtn" type="button">倍率 1.0x</button>
+            <button id="invertBtn" type="button">左右反相</button>
+            <button id="resetPeakBtn" type="button">重設 MAX</button>
+            <button id="clearCalBtn" type="button">清除</button>
+          </div>
+        </div>
+        <div class="stats-row">
+          <div class="stat"><span>最大左傾 L</span><strong id="maxL">0°</strong></div>
+          <div class="stat"><span>最大右傾 R</span><strong id="maxR">0°</strong></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'cbr500r_dash_v4_state';
+      const GAINS = [1.0, 1.15, 1.3];
+      const DEFAULT_THRESHOLDS = { greenMax: 10, amberMax: 30, redMax: 65 };
+      const MIN_GAP = 1;
+      const MAX_CAP = 75;
+
+      const mem = { data: null };
+      function loadSaved() {
+        try { const r = window.localStorage.getItem(STORAGE_KEY); return r ? JSON.parse(r) : mem.data; } catch (_) { return mem.data; }
+      }
+      function saveSaved(v) {
+        mem.data = v;
+        try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(v)); } catch (_) {}
+      }
+      function clearSaved() {
+        mem.data = null;
+        try { window.localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+      }
+
+      const saved = loadSaved() || {};
+      const thresholds = Object.assign({}, DEFAULT_THRESHOLDS, saved.thresholds || {});
+
+      function normalizeThresholds(changedKey, nextVal) {
+        const val = Number(nextVal);
+        if (changedKey === 'greenMax') {
+          thresholds.greenMax = Math.max(1, Math.min(MAX_CAP - MIN_GAP * 2, val));
+          if (thresholds.amberMax <= thresholds.greenMax) thresholds.amberMax = thresholds.greenMax + MIN_GAP;
+          if (thresholds.redMax <= thresholds.amberMax) thresholds.redMax = Math.min(MAX_CAP, thresholds.amberMax + MIN_GAP);
+        } else if (changedKey === 'amberMax') {
+          thresholds.amberMax = Math.max(thresholds.greenMax + MIN_GAP, Math.min(MAX_CAP - MIN_GAP, val));
+          if (thresholds.redMax <= thresholds.amberMax) thresholds.redMax = Math.min(MAX_CAP, thresholds.amberMax + MIN_GAP);
+        } else if (changedKey === 'redMax') {
+          thresholds.redMax = Math.max(thresholds.amberMax + MIN_GAP, Math.min(MAX_CAP, val));
+        }
+        thresholds.greenMax = Math.max(1, Math.min(thresholds.amberMax - MIN_GAP, thresholds.greenMax));
+        thresholds.amberMax = Math.max(thresholds.greenMax + MIN_GAP, Math.min(thresholds.redMax - MIN_GAP, thresholds.amberMax));
+        thresholds.redMax = Math.max(thresholds.amberMax + MIN_GAP, Math.min(MAX_CAP, thresholds.redMax));
+      }
+      normalizeThresholds('redMax', thresholds.redMax);
+
+      const state = {
+        liveMode: false,
+        frozen: false,
+        speed: 0, maxSpeed: 0, maxL: 0, maxR: 0,
+        latG: 0, lonG: 0, maxG: 0,
+        rollDeg: 0, smoothRoll: 0,
+        refG: saved.refG || null,
+        invertSign: saved.invertSign === -1 ? -1 : 1,
+        gainIdx: typeof saved.gainIdx === 'number' ? saved.gainIdx % GAINS.length : 0,
+        hasMotionSample: false,
+        rawG: { x: 0, y: 0, z: 0 },
+        lastTiltRoll: 0,
+        prevG: null,
+        gravityEst: { x: 0, y: 0, z: 0 },
+        filteredLatG: 0,
+        filteredLonG: 0,
+        gpsAccuracy: null,
+        lastGpsTs: 0,
+        gpsError: false,
+        wakeLock: null, gpsWatchId: null, simT: 0, lastFrameTs: 0
+      };
+
+      const el = {
+        clock: document.getElementById('clock'),
+        gpsBadge: document.getElementById('gpsBadge'),
+        gpsBadgeText: document.getElementById('gpsBadgeText'),
+        gpsNote: document.getElementById('gpsNote'),
+        speed: document.getElementById('speed'), maxSpeed: document.getElementById('maxSpeed'),
+        latG: document.getElementById('latG'), totG: document.getElementById('totG'), maxG: document.getElementById('maxG'),
+        leanDeg: document.getElementById('leanDeg'), leanDir: document.getElementById('leanDir'),
+        maxL: document.getElementById('maxL'), maxR: document.getElementById('maxR'),
+        calStatus: document.getElementById('calStatus'), calMeta: document.getElementById('calMeta'),
+        debugLine: document.getElementById('debugLine'),
+        invertBtn: document.getElementById('invertBtn'),
+        gainBtn: document.getElementById('gainBtn'),
+        freezeBtn: document.getElementById('freezeBtn'),
+        settingsPopover: document.getElementById('settingsPopover'),
+        greenSlider: document.getElementById('greenSlider'),
+        amberSlider: document.getElementById('amberSlider'),
+        redSlider: document.getElementById('redSlider'),
+        greenRangeText: document.getElementById('greenRangeText'),
+        amberRangeText: document.getElementById('amberRangeText'),
+        redRangeText: document.getElementById('redRangeText'),
+        toast: document.getElementById('toast'),
+        gCanvas: document.getElementById('gCanvas'),
+        leanCanvas: document.getElementById('leanCanvas')
+      };
+      const gCtx = el.gCanvas ? el.gCanvas.getContext('2d') : null;
+      const leanCtx = el.leanCanvas ? el.leanCanvas.getContext('2d') : null;
+      const cacheText = {};
+
+      function setText(k, v) {
+        const s = String(v);
+        if (cacheText[k] === s) return;
+        cacheText[k] = s;
+        if (el[k]) el[k].textContent = s;
+      }
+      function showToast(msg) {
+        if (!el.toast) return;
+        el.toast.textContent = msg;
+        el.toast.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.toast.classList.remove('show'), 1800);
+      }
+      function persist() {
+        saveSaved({
+          refG: state.refG,
+          invertSign: state.invertSign,
+          gainIdx: state.gainIdx,
+          thresholds: Object.assign({}, thresholds)
+        });
+      }
+      function getGain() { return GAINS[state.gainIdx] || 1.0; }
+      function getScreenAngle() {
+        const so = window.screen && window.screen.orientation;
+        if (so && typeof so.angle === 'number') return ((so.angle % 360) + 360) % 360;
+        if (typeof window.orientation === 'number') return ((window.orientation % 360) + 360) % 360;
+        return 90;
+      }
+
+      function syncSettingsUI() {
+        const gStart = 0;
+        const aStart = thresholds.greenMax + 1;
+        const rStart = thresholds.amberMax + 1;
+        if (el.greenSlider) el.greenSlider.value = String(thresholds.greenMax);
+        if (el.amberSlider) el.amberSlider.value = String(thresholds.amberMax);
+        if (el.redSlider) el.redSlider.value = String(thresholds.redMax);
+        if (el.greenRangeText) el.greenRangeText.textContent = `${gStart}° ~ ${thresholds.greenMax}°`;
+        if (el.amberRangeText) el.amberRangeText.textContent = `${aStart}° ~ ${thresholds.amberMax}°`;
+        if (el.redRangeText) el.redRangeText.textContent = `${rStart}° ~ ${thresholds.redMax}°`;
+      }
+
+      function updateCalUI() {
+        const g = getGain();
+        if (el.invertBtn) el.invertBtn.classList.toggle('active', state.invertSign === -1);
+        if (el.gainBtn) {
+          el.gainBtn.textContent = `倍率 ${g.toFixed(g === 1.15 ? 2 : 1)}x`;
+          el.gainBtn.classList.toggle('active', g > 1.0);
+        }
+        if (el.freezeBtn) {
+          el.freezeBtn.textContent = state.frozen ? '已凍結' : '凍結紀錄';
+          el.freezeBtn.classList.toggle('freeze-active', state.frozen);
+        }
+        if (el.calStatus) el.calStatus.textContent = state.refG ? '仰角已鎖定' : '未歸零';
+        if (el.calMeta) el.calMeta.innerHTML = `維持支架仰角、車身停平後點擊歸零<br />傾角倍率: ${g.toFixed(2)}x`;
+      }
+
+      function updateGpsIndicator() {
+        if (!el.gpsBadge
