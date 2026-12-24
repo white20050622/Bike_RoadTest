@@ -341,7 +341,7 @@
           state.fusedRoll = state.fusedRoll * 0.85 + gravRoll * 0.15;
         }
         state.fusedRoll = Math.max(-cap, Math.min(cap, state.fusedRoll));
-        state.rollDeg = applyDeadzone(state.fusedRoll, 1.5);
+        state.rollDeg = applyDeadzone(state.fusedRoll, 0.5);
 
         if (!state.frozen) {
           if (state.rollDeg < 0) state.maxL = Math.max(state.maxL, Math.abs(state.rollDeg));
@@ -350,10 +350,16 @@
       }
       async function enableLiveSensors() {
         try {
-          if (typeof DeviceMotionEvent?.requestPermission === 'function' && (await DeviceMotionEvent.requestPermission()) !== 'granted') showToast('iOS 動態感測器未授權');
-          if (typeof DeviceOrientationEvent?.requestPermission === 'function') await DeviceOrientationEvent.requestPermission();
+          if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+            const res = await DeviceMotionEvent.requestPermission();
+            if (res !== 'granted') {
+              showToast('未授權動作感測器，無法讀取實車傾角');
+              return;
+            }
+          }
         } catch (_) { showToast('感測器權限請求失敗，請確認 HTTPS'); }
         state.lastMotionTs = 0;
+        window.removeEventListener('devicemotion', onDeviceMotion);
         window.addEventListener('devicemotion', onDeviceMotion, { passive: true });
         if ('geolocation' in navigator && state.gpsWatchId === null) {
           state.gpsWatchId = navigator.geolocation.watchPosition((pos) => {
@@ -369,21 +375,33 @@
         if (state.gpsWatchId !== null && 'geolocation' in navigator) { navigator.geolocation.clearWatch(state.gpsWatchId); state.gpsWatchId = null; }
       }
       function drawLeanArc() {
-  if (!leanCtx || !el.leanCanvas) return;
-  const w = el.leanCanvas.width, h = el.leanCanvas.height, radius = Math.min(w * 0.44, h - 24), baseRad = -Math.PI / 2;
-  const cap = Math.max(20, Math.min(75, thresholds.redMax || 65));
-  leanCtx.clearRect(0, 0, w, h); leanCtx.save(); leanCtx.translate(w / 2, h - 18);
-  const toRad = (deg) => baseRad + (Math.max(-cap, Math.min(cap, deg)) * Math.PI) / 180;
-  [[-cap,-thresholds.amberMax,'rgba(229,0,18,0.26)'],[-thresholds.amberMax,-thresholds.greenMax,'rgba(255,159,10,0.26)'],[-thresholds.greenMax,thresholds.greenMax,'rgba(48,209,88,0.26)'],[thresholds.greenMax,thresholds.amberMax,'rgba(255,159,10,0.26)'],[thresholds.amberMax,cap,'rgba(229,0,18,0.26)']].forEach(([d0,d1,col]) => {
-    if (d1 > d0) { leanCtx.strokeStyle = col; leanCtx.lineWidth = 18; leanCtx.lineCap = 'butt'; leanCtx.beginPath(); leanCtx.arc(0, 0, radius, toRad(d0), toRad(d1)); leanCtx.stroke(); }
-  });
-  const activeColor = getLeanColor(Math.abs(state.rollDeg));
-  leanCtx.strokeStyle = activeColor; leanCtx.lineWidth = 18; leanCtx.lineCap = 'round'; leanCtx.beginPath();
-  if (state.rollDeg >= 0) leanCtx.arc(0, 0, radius, baseRad, toRad(state.rollDeg)); else leanCtx.arc(0, 0, radius, toRad(state.rollDeg), baseRad);
-  leanCtx.stroke(); leanCtx.restore();
-  if (el.leanDeg) el.leanDeg.style.color = activeColor; if (el.leanDir) el.leanDir.style.color = activeColor;
-  if (el.maxL) el.maxL.style.color = getLeanColor(state.maxL); if (el.maxR) el.maxR.style.color = getLeanColor(state.maxR);
-}
+        if (!leanCtx || !el.leanCanvas) return;
+        const w = el.leanCanvas.width, h = el.leanCanvas.height, radius = Math.min(w * 0.44, h - 28), baseRad = -Math.PI / 2;
+        const cap = Math.max(20, Math.min(75, thresholds.redMax || 65));
+        leanCtx.clearRect(0, 0, w, h); leanCtx.save(); leanCtx.translate(w / 2, h - 18);
+        const toRad = (deg) => baseRad + (Math.max(-cap, Math.min(cap, deg)) * Math.PI) / 180;
+        [[-cap,-thresholds.amberMax,'rgba(229,0,18,0.26)'],[-thresholds.amberMax,-thresholds.greenMax,'rgba(255,159,10,0.26)'],[-thresholds.greenMax,thresholds.greenMax,'rgba(48,209,88,0.26)'],[thresholds.greenMax,thresholds.amberMax,'rgba(255,159,10,0.26)'],[thresholds.amberMax,cap,'rgba(229,0,18,0.26)']].forEach(([d0,d1,col]) => {
+          if (d1 > d0) { leanCtx.strokeStyle = col; leanCtx.lineWidth = 18; leanCtx.lineCap = 'butt'; leanCtx.beginPath(); leanCtx.arc(0, 0, radius, toRad(d0), toRad(d1)); leanCtx.stroke(); }
+        });
+        leanCtx.strokeStyle = 'rgba(255,255,255,0.55)'; leanCtx.lineWidth = 2;
+        leanCtx.beginPath(); leanCtx.moveTo(0, -(radius - 15)); leanCtx.lineTo(0, -(radius + 15)); leanCtx.stroke();
+
+        const activeColor = getLeanColor(Math.abs(state.rollDeg));
+        const curRad = toRad(state.rollDeg);
+        leanCtx.strokeStyle = activeColor; leanCtx.lineWidth = 18; leanCtx.lineCap = 'round'; leanCtx.beginPath();
+        if (state.rollDeg >= 0) leanCtx.arc(0, 0, radius, baseRad, curRad); else leanCtx.arc(0, 0, radius, curRad, baseRad);
+        leanCtx.stroke();
+
+        const px = Math.cos(curRad) * radius, py = Math.sin(curRad) * radius;
+        leanCtx.strokeStyle = 'rgba(255,255,255,0.75)'; leanCtx.lineWidth = 2.5;
+        leanCtx.beginPath(); leanCtx.moveTo(0, 0); leanCtx.lineTo(px * 0.92, py * 0.92); leanCtx.stroke();
+        leanCtx.fillStyle = 'rgba(255,255,255,0.28)'; leanCtx.beginPath(); leanCtx.arc(px, py, 16, 0, Math.PI * 2); leanCtx.fill();
+        leanCtx.fillStyle = '#ffffff'; leanCtx.beginPath(); leanCtx.arc(px, py, 7, 0, Math.PI * 2); leanCtx.fill();
+        leanCtx.strokeStyle = activeColor; leanCtx.lineWidth = 3; leanCtx.beginPath(); leanCtx.arc(px, py, 10, 0, Math.PI * 2); leanCtx.stroke();
+        leanCtx.restore();
+        if (el.leanDeg) el.leanDeg.style.color = activeColor; if (el.leanDir) el.leanDir.style.color = activeColor;
+        if (el.maxL) el.maxL.style.color = getLeanColor(state.maxL); if (el.maxR) el.maxR.style.color = getLeanColor(state.maxR);
+      }
       function frameLoop(ts) {
         const dt = state.lastFrameTs ? Math.min(0.05, (ts - state.lastFrameTs) / 1000) : 0.016; state.lastFrameTs = ts;
         setText('clock', new Date().toTimeString().slice(0, 8)); updateGpsIndicator();
