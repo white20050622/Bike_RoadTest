@@ -112,31 +112,29 @@
     .zone-range { color: var(--muted); font-size: 11px; }
     input[type="range"] { width: 100%; accent-color: var(--honda-red); margin: 0; }
     .settings-foot { display: flex; justify-content: space-between; gap: 8px; }
-    .grid { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 10px; padding: 8px 10px; height: 100%; min-height: 0; overflow: hidden; }
-    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 8px 12px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-height: 0; overflow: hidden; }
+    .grid { display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 10px; padding: 8px 10px; height: 100%; min-height: 0; overflow: hidden; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-height: 0; overflow: hidden; }
     .card-title { width: 100%; display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; letter-spacing: 0.06em; flex-shrink: 0; }
-    canvas { height: auto; will-change: transform; }
-    #gCanvas { width: auto; max-width: 100%; max-height: min(290px, 48dvh); }
-    #leanCanvas { width: auto; max-width: 100%; max-height: min(145px, 24dvh); }
-    .speed-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; width: 100%; min-height: 0; overflow: hidden; gap: 4px; }
-    .speed { font-size: clamp(56px, min(14vw, 24dvh), 128px); font-weight: 900; line-height: 0.94; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+    .speed-wrap, .lean-wrap { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; width: 100%; min-height: 0; overflow: hidden; gap: 6px; }
+    .speed { font-size: clamp(58px, min(14vw, 28dvh), 132px); font-weight: 900; line-height: 0.94; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
     .speed.stale { color: var(--amber); }
-    .unit-row { display: flex; align-items: center; gap: 8px; font-size: 11px; }
+    .unit-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
     .unit { color: var(--honda-red); font-weight: 800; letter-spacing: 0.16em; }
     .gps-note { color: var(--muted); font-variant-numeric: tabular-nums; }
-    .lean-readout { display: flex; align-items: baseline; gap: 8px; }
-    .lean-deg { font-size: clamp(24px, 5dvh, 38px); font-weight: 800; font-variant-numeric: tabular-nums; transition: color 0.12s linear; }
-    .lean-dir { font-size: 12px; font-weight: 700; color: var(--amber); transition: color 0.12s linear; }
+    #leanCanvas { width: auto; max-width: 100%; max-height: min(240px, 46dvh); will-change: transform; }
+    .lean-readout { display: flex; align-items: baseline; gap: 10px; }
+    .lean-deg { font-size: clamp(34px, 8dvh, 58px); font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; transition: color 0.12s linear; }
+    .lean-dir { font-size: 14px; font-weight: 800; letter-spacing: 0.08em; color: var(--amber); transition: color 0.12s linear; }
     .stats-row { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-variant-numeric: tabular-nums; flex-shrink: 0; }
     .stat { background: #050507; border: 1px solid #1b1c22; border-radius: 10px; padding: 6px 8px; text-align: center; }
     .stat span { display: block; font-size: 10px; color: var(--muted); }
-    .stat strong { font-size: 16px; transition: color 0.12s linear; }
-    .cal-box { width: 100%; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; overflow: hidden; }
-    .zero-btn { width: 100%; max-width: 248px; padding: 11px 12px; border-radius: 14px; border: 2px solid var(--honda-red); background: linear-gradient(180deg, rgba(229, 0, 18, 0.28), rgba(229, 0, 18, 0.12)); color: #fff; font-size: 16px; font-weight: 900; letter-spacing: 0.08em; }
-    .cal-meta { font-size: 11px; color: var(--muted); line-height: 1.3; font-variant-numeric: tabular-nums; }
+    .stat strong { font-size: 17px; transition: color 0.12s linear; }
+    .cal-box { width: 100%; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; text-align: center; overflow: hidden; }
+    .zero-btn { width: 100%; max-width: 248px; padding: 12px 12px; border-radius: 14px; border: 2px solid var(--honda-red); background: linear-gradient(180deg, rgba(229, 0, 18, 0.28), rgba(229, 0, 18, 0.12)); color: #fff; font-size: 16px; font-weight: 900; letter-spacing: 0.08em; }
+    .cal-meta { font-size: 11px; color: var(--muted); line-height: 1.35; font-variant-numeric: tabular-nums; }
     .debug-line { font-size: 10px; color: #6e7078; font-variant-numeric: tabular-nums; max-width: 248px; word-break: break-all; }
     .sub-actions { display: flex; gap: 5px; width: 100%; max-width: 248px; flex-wrap: wrap; }
-    .sub-actions button { flex: 1 1 22%; padding: 6px 4px; font-size: 11px; }
+    .sub-actions button { flex: 1 1 28%; padding: 6px 4px; font-size: 11px; }
     .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: rgba(20, 20, 24, 0.96); border: 1px solid var(--amber); color: #fff; padding: 8px 14px; border-radius: 999px; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 99; }
     .toast.show { opacity: 1; }
   </style>
@@ -176,20 +174,25 @@
     </aside>
     <main class="grid">
       <section class="card">
-        <div class="card-title"><span>G 值動態球 (實車濾波)</span><span>MAX <strong id="maxG">0.00</strong>G</span></div>
-        <canvas id="gCanvas" width="320" height="320"></canvas>
-        <div class="stats-row">
-          <div class="stat"><span>側向 G</span><strong id="latG">0.00</strong></div>
-          <div class="stat"><span>總 G 值</span><strong id="totG">0.00</strong></div>
-        </div>
-      </section>
-      <section class="card">
-        <div class="card-title"><span>GPS 時速</span><span>MAX <strong id="maxSpeed">0</strong> KM/H</span></div>
+        <div class="card-title"><span>GPS 時速</span><span>MAX <strong id="maxSpeed">0</strong></span></div>
         <div class="speed-wrap">
           <div class="speed" id="speed">0</div>
           <div class="unit-row"><span class="unit">KM / H</span><span class="gps-note" id="gpsNote">SIM</span></div>
-          <canvas id="leanCanvas" width="420" height="170"></canvas>
+        </div>
+        <div class="stats-row">
+          <div class="stat"><span>定位精度</span><strong id="accVal">--</strong></div>
+          <div class="stat"><span>感測器</span><strong id="imuVal">SIM</strong></div>
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-title"><span>純傾角儀表 (互補濾波)</span><span id="filterMode">GYRO+GRAV</span></div>
+        <div class="lean-wrap">
+          <canvas id="leanCanvas" width="460" height="240"></canvas>
           <div class="lean-readout"><span class="lean-deg" id="leanDeg">0°</span><span class="lean-dir" id="leanDir">CENTER</span></div>
+        </div>
+        <div class="stats-row">
+          <div class="stat"><span>最大左傾 L</span><strong id="maxL">0°</strong></div>
+          <div class="stat"><span>最大右傾 R</span><strong id="maxR">0°</strong></div>
         </div>
       </section>
       <section class="card">
@@ -207,8 +210,8 @@
           </div>
         </div>
         <div class="stats-row">
-          <div class="stat"><span>最大左傾 L</span><strong id="maxL">0°</strong></div>
-          <div class="stat"><span>最大右傾 R</span><strong id="maxR">0°</strong></div>
+          <div class="stat"><span>紀錄狀態</span><strong id="lockState">LIVE</strong></div>
+          <div class="stat"><span>色階上限</span><strong id="capVal">65°</strong></div>
         </div>
       </section>
     </main>
@@ -216,7 +219,7 @@
   <div class="toast" id="toast"></div>
   <script>
     (function () {
-      const STORAGE_KEY = 'cbr500r_dash_v4_state', GAINS = [1.0, 1.15, 1.3], DEFAULT_THRESHOLDS = { greenMax: 10, amberMax: 30, redMax: 65 };
+      const STORAGE_KEY = 'cbr500r_dash_v4_purelean', GAINS = [1.0, 1.15, 1.3], DEFAULT_THRESHOLDS = { greenMax: 10, amberMax: 30, redMax: 65 };
       const mem = { data: null };
       const loadSaved = () => { try { const r = window.localStorage.getItem(STORAGE_KEY); return r ? JSON.parse(r) : mem.data; } catch (_) { return mem.data; } };
       const saveSaved = (v) => { mem.data = v; try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(v)); } catch (_) {} };
@@ -232,9 +235,18 @@
         thresholds.redMax = Math.max(thresholds.amberMax + 1, Math.min(75, thresholds.redMax));
       }
       normalizeThresholds('redMax', thresholds.redMax);
-      const state = { liveMode: false, frozen: false, speed: 0, maxSpeed: 0, maxL: 0, maxR: 0, latG: 0, lonG: 0, maxG: 0, rollDeg: 0, smoothRoll: 0, refG: saved.refG || null, invertSign: saved.invertSign === -1 ? -1 : 1, gainIdx: typeof saved.gainIdx === 'number' ? saved.gainIdx % GAINS.length : 0, hasMotionSample: false, rawG: { x: 0, y: 0, z: 0 }, lastTiltRoll: 0, prevG: null, gravityEst: { x: 0, y: 0, z: 0 }, filteredLatG: 0, filteredLonG: 0, gpsAccuracy: null, lastGpsTs: 0, gpsError: false, wakeLock: null, gpsWatchId: null, simT: 0, lastFrameTs: 0 };
-      const el = Object.fromEntries(['clock','gpsBadge','gpsBadgeText','gpsNote','speed','maxSpeed','latG','totG','maxG','leanDeg','leanDir','maxL','maxR','calStatus','calMeta','debugLine','invertBtn','gainBtn','freezeBtn','settingsPopover','greenSlider','amberSlider','redSlider','greenRangeText','amberRangeText','redRangeText','toast','gCanvas','leanCanvas'].map(id => [id, document.getElementById(id)]));
-      const gCtx = el.gCanvas ? el.gCanvas.getContext('2d') : null, leanCtx = el.leanCanvas ? el.leanCanvas.getContext('2d') : null, cacheText = {};
+      const state = {
+        liveMode: false, frozen: false,
+        speed: 0, maxSpeed: 0, maxL: 0, maxR: 0,
+        rollDeg: 0, fusedRoll: 0, lastTiltRoll: 0, lastMotionTs: 0,
+        refG: saved.refG || null, invertSign: saved.invertSign === -1 ? -1 : 1,
+        gainIdx: typeof saved.gainIdx === 'number' ? saved.gainIdx % GAINS.length : 0,
+        hasMotionSample: false, hasGyroSample: false, rawG: { x: 0, y: 0, z: 0 },
+        gpsAccuracy: null, lastGpsTs: 0, gpsError: false,
+        wakeLock: null, gpsWatchId: null, simT: 0, lastFrameTs: 0
+      };
+      const el = Object.fromEntries(['clock','gpsBadge','gpsBadgeText','gpsNote','speed','maxSpeed','accVal','imuVal','filterMode','leanDeg','leanDir','maxL','maxR','calStatus','calMeta','debugLine','lockState','capVal','invertBtn','gainBtn','freezeBtn','settingsPopover','greenSlider','amberSlider','redSlider','greenRangeText','amberRangeText','redRangeText','toast','leanCanvas'].map(id => [id, document.getElementById(id)]));
+      const leanCtx = el.leanCanvas ? el.leanCanvas.getContext('2d') : null, cacheText = {};
       const setText = (k, v) => { const s = String(v); if (cacheText[k] !== s) { cacheText[k] = s; if (el[k]) el[k].textContent = s; } };
       function showToast(msg) { if (!el.toast) return; el.toast.textContent = msg; el.toast.classList.add('show'); clearTimeout(showToast._t); showToast._t = setTimeout(() => el.toast.classList.remove('show'), 1800); }
       window.addEventListener('error', (ev) => showToast('JS 錯誤: ' + (ev.message || '未知錯誤')));
@@ -249,20 +261,25 @@
         if (el.greenRangeText) el.greenRangeText.textContent = `0° ~ ${thresholds.greenMax}°`;
         if (el.amberRangeText) el.amberRangeText.textContent = `${thresholds.greenMax + 1}° ~ ${thresholds.amberMax}°`;
         if (el.redRangeText) el.redRangeText.textContent = `${thresholds.amberMax + 1}° ~ ${thresholds.redMax}°`;
+        setText('capVal', `${thresholds.redMax}°`);
       }
       function updateCalUI() {
         const g = getGain();
         el.invertBtn?.classList.toggle('active', state.invertSign === -1);
         if (el.gainBtn) { el.gainBtn.textContent = `倍率 ${g.toFixed(g === 1.15 ? 2 : 1)}x`; el.gainBtn.classList.toggle('active', g > 1.0); }
         if (el.freezeBtn) { el.freezeBtn.textContent = state.frozen ? '已凍結' : '凍結紀錄'; el.freezeBtn.classList.toggle('freeze-active', state.frozen); }
+        setText('lockState', state.frozen ? 'HOLD' : 'LIVE');
         if (el.calStatus) el.calStatus.textContent = state.refG ? '仰角已鎖定' : '未歸零';
         if (el.calMeta) el.calMeta.innerHTML = `維持支架仰角、車身停平後點擊歸零<br />傾角倍率: ${g.toFixed(2)}x`;
       }
       function updateGpsIndicator() {
         if (!el.gpsBadge || !el.gpsBadgeText) return;
         el.gpsBadge.classList.remove('gps-ok', 'gps-warn', 'gps-bad');
-        if (!state.liveMode) { el.gpsBadge.classList.add('gps-warn'); el.gpsBadgeText.textContent = '模擬動態中'; setText('gpsNote', 'SIM'); el.speed?.classList.remove('stale'); return; }
+        if (!state.liveMode) { el.gpsBadge.classList.add('gps-warn'); el.gpsBadgeText.textContent = '模擬動態中'; setText('gpsNote', 'SIM'); setText('accVal', 'SIM'); setText('imuVal', 'SIM'); el.speed?.classList.remove('stale'); return; }
         const ageMs = state.lastGpsTs ? (Date.now() - state.lastGpsTs) : Infinity, stale = ageMs > 3000 || state.gpsError, acc = state.gpsAccuracy;
+        setText('accVal', acc != null ? `±${Math.round(acc)}m` : '--');
+        setText('imuVal', state.hasGyroSample ? 'GYRO' : (state.hasMotionSample ? 'ACCEL' : 'WAIT'));
+        setText('filterMode', state.hasGyroSample ? 'GYRO+GRAV' : 'GRAV ONLY');
         if (!stale && acc != null && acc < 15) { el.gpsBadge.classList.add('gps-ok'); el.gpsBadgeText.textContent = `GPS 優 (${Math.round(acc)}m)`; setText('gpsNote', `±${Math.round(acc)}m`); el.speed?.classList.remove('stale'); }
         else if (!stale && acc != null && acc <= 50) { el.gpsBadge.classList.add('gps-warn'); el.gpsBadgeText.textContent = `GPS 弱 (${Math.round(acc)}m)`; setText('gpsNote', `±${Math.round(acc)}m`); el.speed?.classList.remove('stale'); }
         else { el.gpsBadge.classList.add('gps-bad'); el.gpsBadgeText.textContent = state.lastGpsTs ? 'GPS 失鎖' : '搜尋 GPS'; setText('gpsNote', state.lastGpsTs ? `${Math.round(ageMs / 1000)}s 無更新` : 'WAIT'); el.speed?.classList.add('stale'); }
@@ -301,48 +318,67 @@
       }
       function onDeviceMotion(e) {
         if (!state.liveMode || !e.accelerationIncludingGravity) return;
-        const g = e.accelerationIncludingGravity; state.hasMotionSample = true;
-        const curG = { x: g.x || 0, y: g.y || 0, z: g.z || 0 }; state.rawG = curG;
-        const ang = getScreenAngle(), cap = Math.max(20, Math.min(75, thresholds.redMax || 65));
-        const targetRoll = Math.max(-cap, Math.min(cap, (state.lastTiltRoll = computeRefRollDeg(curG, ang)) * getGain()));
-        state.smoothRoll = Math.max(-cap, Math.min(cap, state.smoothRoll + Math.max(-6, Math.min(6, targetRoll - state.smoothRoll)) * 0.55));
-        state.rollDeg = state.smoothRoll;
-        if (!state.frozen) { if (state.rollDeg < 0) state.maxL = Math.max(state.maxL, Math.abs(state.rollDeg)); if (state.rollDeg > 0) state.maxR = Math.max(state.maxR, Math.abs(state.rollDeg)); }
-        if (!state.prevG) { state.gravityEst = Object.assign({}, curG); state.prevG = Object.assign({}, curG); return; }
-        ['x','y','z'].forEach(k => { state.gravityEst[k] = state.gravityEst[k] * 0.95 + curG[k] * 0.05; });
-        const lin = e.acceleration, hasLin = lin && (Math.abs(lin.x || 0) + Math.abs(lin.y || 0) + Math.abs(lin.z || 0)) > 0.08;
-        const dyn = hasLin ? { x: lin.x || 0, y: lin.y || 0, z: lin.z || 0 } : { x: curG.x - state.gravityEst.x, y: curG.y - state.gravityEst.y, z: curG.z - state.gravityEst.z };
-        let lat = ang === 90 ? -dyn.y / 9.80665 : (ang === 270 ? dyn.y / 9.80665 : dyn.x / 9.80665), lon = ang === 90 ? dyn.x / 9.80665 : (ang === 270 ? -dyn.x / 9.80665 : dyn.y / 9.80665);
-        state.filteredLatG = state.filteredLatG * 0.86 + lat * state.invertSign * 0.14; state.filteredLonG = state.filteredLonG * 0.86 + lon * 0.14;
-        state.latG = Math.max(-1.5, Math.min(1.5, applyDeadzone(state.filteredLatG, 0.045))); state.lonG = Math.max(-1.5, Math.min(1.5, applyDeadzone(state.filteredLonG, 0.045)));
-        if (!state.frozen) state.maxG = Math.max(state.maxG, Math.hypot(state.latG, state.lonG));
-        state.prevG = curG;
+        const g = e.accelerationIncludingGravity;
+        const now = performance.now();
+        const dt = state.lastMotionTs ? Math.min(0.08, Math.max(0.005, (now - state.lastMotionTs) / 1000)) : 0.016;
+        state.lastMotionTs = now;
+        state.hasMotionSample = true;
+
+        const curG = { x: g.x || 0, y: g.y || 0, z: g.z || 0 };
+        state.rawG = curG;
+        const ang = getScreenAngle();
+        const cap = Math.max(20, Math.min(75, thresholds.redMax || 65));
+        const gravRoll = Math.max(-cap, Math.min(cap, (state.lastTiltRoll = computeRefRollDeg(curG, ang)) * getGain()));
+
+        const rr = e.rotationRate;
+        const hasGyro = rr && (typeof rr.alpha === 'number' || typeof rr.beta === 'number' || typeof rr.gamma === 'number');
+        if (hasGyro) {
+          state.hasGyroSample = true;
+          const gyroRate = (ang === 90 || ang === 270) ? (rr.alpha || 0) : (rr.gamma || 0);
+          const gyroRoll = state.fusedRoll + (gyroRate * state.invertSign * dt);
+          state.fusedRoll = 0.94 * gyroRoll + 0.06 * gravRoll;
+        } else {
+          state.fusedRoll = state.fusedRoll * 0.85 + gravRoll * 0.15;
+        }
+        state.fusedRoll = Math.max(-cap, Math.min(cap, state.fusedRoll));
+        state.rollDeg = applyDeadzone(state.fusedRoll, 1.5);
+
+        if (!state.frozen) {
+          if (state.rollDeg < 0) state.maxL = Math.max(state.maxL, Math.abs(state.rollDeg));
+          if (state.rollDeg > 0) state.maxR = Math.max(state.maxR, Math.abs(state.rollDeg));
+        }
       }
       async function enableLiveSensors() {
         try {
           if (typeof DeviceMotionEvent?.requestPermission === 'function' && (await DeviceMotionEvent.requestPermission()) !== 'granted') showToast('iOS 動態感測器未授權');
           if (typeof DeviceOrientationEvent?.requestPermission === 'function') await DeviceOrientationEvent.requestPermission();
         } catch (_) { showToast('感測器權限請求失敗，請確認 HTTPS'); }
+        state.lastMotionTs = 0;
         window.addEventListener('devicemotion', onDeviceMotion, { passive: true });
         if ('geolocation' in navigator && state.gpsWatchId === null) {
-          state.gpsWatchId = navigator.geolocation.watchPosition((pos) => { state.lastGpsTs = Date.now(); state.gpsError = false; state.gpsAccuracy = typeof pos.coords.accuracy === 'number' ? pos.coords.accuracy : null; state.speed = Math.round(pos.coords.speed != null ? Math.max(0, pos.coords.speed * 3.6) : 0); if (!state.frozen) state.maxSpeed = Math.max(state.maxSpeed, state.speed); }, () => { state.gpsError = true; }, { enableHighAccuracy: true, maximumAge: 500, timeout: 8000 });
+          state.gpsWatchId = navigator.geolocation.watchPosition((pos) => {
+            state.lastGpsTs = Date.now(); state.gpsError = false;
+            state.gpsAccuracy = typeof pos.coords.accuracy === 'number' ? pos.coords.accuracy : null;
+            state.speed = Math.round(pos.coords.speed != null ? Math.max(0, pos.coords.speed * 3.6) : 0);
+            if (!state.frozen) state.maxSpeed = Math.max(state.maxSpeed, state.speed);
+          }, () => { state.gpsError = true; }, { enableHighAccuracy: true, maximumAge: 500, timeout: 8000 });
         }
       }
-      function disableLiveSensors() { window.removeEventListener('devicemotion', onDeviceMotion); if (state.gpsWatchId !== null && 'geolocation' in navigator) { navigator.geolocation.clearWatch(state.gpsWatchId); state.gpsWatchId = null; } }
-      function drawGBall() {
-        if (!gCtx || !el.gCanvas) return; const w = el.gCanvas.width, h = el.gCanvas.height, r = w * 0.42;
-        gCtx.clearRect(0, 0, w, h); gCtx.save(); gCtx.translate(w / 2, h / 2); gCtx.strokeStyle = '#2a2c35'; gCtx.lineWidth = 1.5;
-        [0.33, 0.66, 1].forEach(k => { gCtx.beginPath(); gCtx.arc(0, 0, r * k, 0, Math.PI * 2); gCtx.stroke(); });
-        gCtx.beginPath(); gCtx.moveTo(-r, 0); gCtx.lineTo(r, 0); gCtx.moveTo(0, -r); gCtx.lineTo(0, r); gCtx.stroke();
-        const bx = Math.max(-r, Math.min(r, state.latG * (r / 0.8))), by = Math.max(-r, Math.min(r, -state.lonG * (r / 0.8)));
-        gCtx.fillStyle = 'rgba(229, 0, 18, 0.28)'; gCtx.beginPath(); gCtx.arc(bx, by, 21, 0, Math.PI * 2); gCtx.fill(); gCtx.fillStyle = '#e50012'; gCtx.beginPath(); gCtx.arc(bx, by, 12, 0, Math.PI * 2); gCtx.fill(); gCtx.restore();
+      function disableLiveSensors() {
+        window.removeEventListener('devicemotion', onDeviceMotion);
+        if (state.gpsWatchId !== null && 'geolocation' in navigator) { navigator.geolocation.clearWatch(state.gpsWatchId); state.gpsWatchId = null; }
       }
       function drawLeanArc() {
-        if (!leanCtx || !el.leanCanvas) return; const w = el.leanCanvas.width, h = el.leanCanvas.height, radius = Math.min(w * 0.42, h - 22), baseRad = -Math.PI / 2, cap = Math.max(20, Math.min(75, thresholds.redMax || 65));
-        leanCtx.clearRect(0, 0, w, h); leanCtx.save(); leanCtx.translate(w / 2, h - 14);
+        if (!leanCtx || !el.leanCanvas) return;
+        const w = el.leanCanvas.width, h = el.leanCanvas.height, radius = Math.min(w * 0.44, h - 24), baseRad = -Math.PI / 2;
+        const cap = Math.max(20, Math.min(75, thresholds.redMax || 65));
+        leanCtx.clearRect(0, 0, w, h); leanCtx.save(); leanCtx.translate(w / 2, h - 18);
         const toRad = (deg) => baseRad + (Math.max(-cap, Math.min(cap, deg)) * Math.PI) / 180;
-        [[-cap,-thresholds.amberMax,'rgba(229,0,18,0.24)'],[-thresholds.amberMax,-thresholds.greenMax,'rgba(255,159,10,0.24)'],[-thresholds.greenMax,thresholds.greenMax,'rgba(48,209,88,0.24)'],[thresholds.greenMax,thresholds.amberMax,'rgba(255,159,10,0.24)'],[thresholds.amberMax,cap,'rgba(229,0,18,0.24)']].forEach(([d0,d1,col]) => { if (d1 > d0) { leanCtx.strokeStyle = col; leanCtx.lineWidth = 12; leanCtx.lineCap = 'butt'; leanCtx.beginPath(); leanCtx.arc(0, 0, radius, toRad(d0), toRad(d1)); leanCtx.stroke(); } });
-        const activeColor = getLeanColor(Math.abs(state.rollDeg)); leanCtx.strokeStyle = activeColor; leanCtx.lineWidth = 12; leanCtx.lineCap = 'round'; leanCtx.beginPath();
+        [[-cap,-thresholds.amberMax,'rgba(229,0,18,0.26)'],[-thresholds.amberMax,-thresholds.greenMax,'rgba(255,159,10,0.26)'],[-thresholds.greenMax,thresholds.greenMax,'rgba(48,209,88,0.26)'],[thresholds.greenMax,thresholds.amberMax,'rgba(255,159,10,0.26)'],[thresholds.amberMax,cap,'rgba(229,0,18,0.26)']].forEach(([d0,d1,col]) => {
+          if (d1 > d0) { leanCtx.strokeStyle = col; leanCtx.lineWidth = 18; leanCtx.lineCap = 'butt'; leanCtx.beginPath(); leanCtx.arc(0, 0, radius, toRad(d0), toRad(d1)); leanCtx.stroke(); }
+        });
+        const activeColor = getLeanColor(Math.abs(state.rollDeg));
+        leanCtx.strokeStyle = activeColor; leanCtx.lineWidth = 18; leanCtx.lineCap = 'round'; leanCtx.beginPath();
         if (state.rollDeg >= 0) leanCtx.arc(0, 0, radius, baseRad, toRad(state.rollDeg)); else leanCtx.arc(0, 0, radius, toRad(state.rollDeg), baseRad);
         leanCtx.stroke(); leanCtx.restore();
         if (el.leanDeg) el.leanDeg.style.color = activeColor; if (el.leanDir) el.leanDir.style.color = activeColor;
@@ -351,12 +387,20 @@
       function frameLoop(ts) {
         const dt = state.lastFrameTs ? Math.min(0.05, (ts - state.lastFrameTs) / 1000) : 0.016; state.lastFrameTs = ts;
         setText('clock', new Date().toTimeString().slice(0, 8)); updateGpsIndicator();
-        if (!state.liveMode && !state.frozen) { state.simT += dt * 1.4; const simRoll = Math.sin(state.simT * 0.85) * Math.min(48, thresholds.redMax * 0.72); state.rollDeg = simRoll; state.latG = Math.sin(state.simT * 0.85) * 0.45; state.lonG = Math.cos(state.simT * 0.6) * 0.3; state.speed = Math.round(72 + Math.sin(state.simT * 0.45) * 28); state.maxSpeed = Math.max(state.maxSpeed, state.speed); if (simRoll < 0) state.maxL = Math.max(state.maxL, Math.abs(simRoll)); if (simRoll > 0) state.maxR = Math.max(state.maxR, Math.abs(simRoll)); state.maxG = Math.max(state.maxG, Math.hypot(state.latG, state.lonG)); }
-        setText('speed', state.speed); setText('maxSpeed', state.maxSpeed); setText('latG', state.latG.toFixed(2)); setText('totG', Math.hypot(state.latG, state.lonG).toFixed(2)); setText('maxG', state.maxG.toFixed(2));
-        const deg = Math.round(Math.abs(state.rollDeg)); setText('leanDeg', `${deg}°`); setText('leanDir', deg < 2 ? 'CENTER' : (state.rollDeg < 0 ? 'LEFT' : 'RIGHT'));
+        if (!state.liveMode && !state.frozen) {
+          state.simT += dt * 1.35;
+          const simRoll = Math.sin(state.simT * 0.85) * Math.min(48, thresholds.redMax * 0.72);
+          state.rollDeg = simRoll; state.speed = Math.round(72 + Math.sin(state.simT * 0.45) * 28);
+          state.maxSpeed = Math.max(state.maxSpeed, state.speed);
+          if (simRoll < 0) state.maxL = Math.max(state.maxL, Math.abs(simRoll));
+          if (simRoll > 0) state.maxR = Math.max(state.maxR, Math.abs(simRoll));
+        }
+        setText('speed', state.speed); setText('maxSpeed', state.maxSpeed);
+        const deg = Math.round(Math.abs(state.rollDeg));
+        setText('leanDeg', `${deg}°`); setText('leanDir', deg < 2 ? 'CENTER' : (state.rollDeg < 0 ? 'LEFT' : 'RIGHT'));
         setText('maxL', `${Math.round(state.maxL)}°`); setText('maxR', `${Math.round(state.maxR)}°`);
         setText('debugLine', `REF:${state.refG ? `${state.refG.x.toFixed(1)},${state.refG.z.toFixed(1)}` : '未校準'} | ROLL:${state.lastTiltRoll.toFixed(0)}`);
-        drawGBall(); drawLeanArc(); requestAnimationFrame(frameLoop);
+        drawLeanArc(); requestAnimationFrame(frameLoop);
       }
       const bindTap = (id, fn) => { const n = document.getElementById(id); if (n) n.addEventListener('click', (e) => { try { fn(e); } catch (err) { showToast('操作失敗: ' + (err?.message || err)); } }); };
       function bindEvents() {
@@ -366,11 +410,11 @@
         bindTap('resetThresholdsBtn', () => { Object.assign(thresholds, DEFAULT_THRESHOLDS); syncSettingsUI(); persist(); showToast('已恢復預設 10° / 30° / 65°'); });
         ['green','amber','red'].forEach(k => el[`${k}Slider`]?.addEventListener('input', (e) => { normalizeThresholds(`${k}Max`, e.target.value); syncSettingsUI(); persist(); }));
         bindTap('freezeBtn', () => { state.frozen = !state.frozen; updateCalUI(); showToast(state.frozen ? '已凍結峰值紀錄（停車防側柱）' : '已解除凍結，恢復紀錄'); });
-        bindTap('zeroBtn', () => { if (state.hasMotionSample) state.refG = Object.assign({}, state.rawG); state.smoothRoll = state.rollDeg = state.maxL = state.maxR = state.filteredLatG = state.filteredLonG = state.latG = state.lonG = state.maxG = 0; persist(); updateCalUI(); showToast(state.refG ? '已鎖定支架 3D 仰角基準' : '已記錄歸零（請先切實車 GPS）'); });
+        bindTap('zeroBtn', () => { if (state.hasMotionSample) state.refG = Object.assign({}, state.rawG); state.fusedRoll = state.rollDeg = state.maxL = state.maxR = 0; persist(); updateCalUI(); showToast(state.refG ? '已鎖定支架 3D 仰角基準' : '已記錄歸零（請先切實車 GPS）'); });
         bindTap('gainBtn', () => { state.gainIdx = (state.gainIdx + 1) % GAINS.length; persist(); updateCalUI(); showToast(`傾角倍率已切換為 ${getGain().toFixed(2)}x`); });
-        bindTap('invertBtn', () => { state.invertSign = state.invertSign === 1 ? -1 : 1; state.smoothRoll = state.maxL = state.maxR = 0; persist(); updateCalUI(); showToast(state.invertSign === -1 ? '已切換左右反相' : '已恢復預設左右方向'); });
-        bindTap('resetPeakBtn', () => { state.maxSpeed = state.maxG = state.maxL = state.maxR = 0; showToast('已重設 MAX 紀錄'); });
-        bindTap('clearCalBtn', () => { clearSaved(); state.refG = null; state.smoothRoll = 0; state.invertSign = 1; state.gainIdx = 0; Object.assign(thresholds, DEFAULT_THRESHOLDS); syncSettingsUI(); updateCalUI(); showToast('已清除校準與自訂色階'); });
+        bindTap('invertBtn', () => { state.invertSign = state.invertSign === 1 ? -1 : 1; state.fusedRoll = state.maxL = state.maxR = 0; persist(); updateCalUI(); showToast(state.invertSign === -1 ? '已切換左右反相' : '已恢復預設左右方向'); });
+        bindTap('resetPeakBtn', () => { state.maxSpeed = state.maxL = state.maxR = 0; showToast('已重設 MAX 紀錄'); });
+        bindTap('clearCalBtn', () => { clearSaved(); state.refG = null; state.fusedRoll = 0; state.invertSign = 1; state.gainIdx = 0; Object.assign(thresholds, DEFAULT_THRESHOLDS); syncSettingsUI(); updateCalUI(); showToast('已清除校準與自訂色階'); });
         bindTap('toggleModeBtn', async (e) => { state.liveMode = !state.liveMode; const btn = e.currentTarget; if (state.liveMode) { btn?.classList.add('active'); if (btn) btn.textContent = '切換模擬模式'; showToast('維持支架仰角後按「歸零校準 ZERO」'); await enableLiveSensors(); } else { btn?.classList.remove('active'); if (btn) btn.textContent = '切換實車 GPS'; disableLiveSensors(); state.lastGpsTs = 0; state.gpsAccuracy = null; state.gpsError = false; showToast('已切換模擬模式'); } updateGpsIndicator(); });
         bindTap('wakeBtn', async () => { const btn = document.getElementById('wakeBtn'); try { if (!state.wakeLock && 'wakeLock' in navigator) { state.wakeLock = await navigator.wakeLock.request('screen'); btn?.classList.add('active'); if (btn) btn.textContent = '常亮: 開'; showToast('螢幕常亮已開啟'); } else if (state.wakeLock) { await state.wakeLock.release(); state.wakeLock = null; btn?.classList.remove('active'); if (btn) btn.textContent = '常亮: 關'; showToast('螢幕常亮已關閉'); } else showToast('此瀏覽器不支援螢幕常亮鎖定'); } catch (_) { showToast('無法啟用螢幕常亮（需在前台且 HTTPS）'); } });
         bindTap('fsBtn', async () => { try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen?.(); else await document.exitFullscreen?.(); } catch (_) { showToast('此裝置不支援全螢幕 API'); } });
