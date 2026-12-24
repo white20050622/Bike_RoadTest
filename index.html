@@ -368,22 +368,22 @@
         window.removeEventListener('devicemotion', onDeviceMotion);
         if (state.gpsWatchId !== null && 'geolocation' in navigator) { navigator.geolocation.clearWatch(state.gpsWatchId); state.gpsWatchId = null; }
       }
-      function drawLeanArc() {
-        if (!leanCtx || !el.leanCanvas) return;
-        const w = el.leanCanvas.width, h = el.leanCanvas.height, radius = Math.min(w * 0.44, h - 24), baseRad = -Math.PI / 2;
-        const cap = Math.max(20, Math.min(75, thresholds.redMax || 65));
-        leanCtx.clearRect(0, 0, w, h); leanCtx.save(); leanCtx.translate(w / 2, h - 18);
-        const toRad = (deg) => baseRad + (Math.max(-cap, Math.min(cap, deg)) * Math.PI) / 180;
-        [[-cap,-thresholds.amberMax,'rgba(229,0,18,0.26)'],[-thresholds.amberMax,-thresholds.greenMax,'rgba(255,159,10,0.26)'],[-thresholds.greenMax,thresholds.greenMax,'rgba(48,209,88,0.26)'],[thresholds.greenMax,thresholds.amberMax,'rgba(255,159,10,0.26)'],[thresholds.amberMax,cap,'rgba(229,0,18,0.26)']].forEach(([d0,d1,col]) => {
-          if (d1 > d0) { leanCtx.strokeStyle = col; leanCtx.lineWidth = 18; leanCtx.lineCap = 'butt'; leanCtx.beginPath(); leanCtx.arc(0, 0, radius, toRad(d0), toRad(d1)); leanCtx.stroke(); }
-        });
-        const activeColor = getLeanColor(Math.abs(state.rollDeg));
-        leanCtx.strokeStyle = activeColor; leanCtx.lineWidth = 18; leanCtx.lineCap = 'round'; leanCtx.beginPath();
-        if (state.rollDeg >= 0) leanCtx.arc(0, 0, radius, baseRad, toRad(state.rollDeg)); else leanCtx.arc(0, 0, radius, toRad(state.rollDeg), baseRad);
-        leanCtx.stroke(); leanCtx.restore();
-        if (el.leanDeg) el.leanDeg.style.color = activeColor; if (el.leanDir) el.leanDir.style.color = activeColor;
-        if (el.maxL) el.maxL.style.color = getLeanColor(state.maxL); if (el.maxR) el.maxR.style.color = getLeanColor(state.maxR);
-      }
+     function drawLeanArc() {
+  if (!leanCtx || !el.leanCanvas) return;
+  const w = el.leanCanvas.width, h = el.leanCanvas.height, radius = Math.min(w * 0.44, h - 24), baseRad = -Math.PI / 2;
+  const cap = Math.max(20, Math.min(75, thresholds.redMax || 65));
+  leanCtx.clearRect(0, 0, w, h); leanCtx.save(); leanCtx.translate(w / 2, h - 18);
+  const toRad = (deg) => baseRad + (Math.max(-cap, Math.min(cap, deg)) * Math.PI) / 180;
+  [[-cap,-thresholds.amberMax,'rgba(229,0,18,0.26)'],[-thresholds.amberMax,-thresholds.greenMax,'rgba(255,159,10,0.26)'],[-thresholds.greenMax,thresholds.greenMax,'rgba(48,209,88,0.26)'],[thresholds.greenMax,thresholds.amberMax,'rgba(255,159,10,0.26)'],[thresholds.amberMax,cap,'rgba(229,0,18,0.26)']].forEach(([d0,d1,col]) => {
+    if (d1 > d0) { leanCtx.strokeStyle = col; leanCtx.lineWidth = 18; leanCtx.lineCap = 'butt'; leanCtx.beginPath(); leanCtx.arc(0, 0, radius, toRad(d0), toRad(d1)); leanCtx.stroke(); }
+  });
+  const activeColor = getLeanColor(Math.abs(state.rollDeg));
+  leanCtx.strokeStyle = activeColor; leanCtx.lineWidth = 18; leanCtx.lineCap = 'round'; leanCtx.beginPath();
+  if (state.rollDeg >= 0) leanCtx.arc(0, 0, radius, baseRad, toRad(state.rollDeg)); else leanCtx.arc(0, 0, radius, toRad(state.rollDeg), baseRad);
+  leanCtx.stroke(); leanCtx.restore();
+  if (el.leanDeg) el.leanDeg.style.color = activeColor; if (el.leanDir) el.leanDir.style.color = activeColor;
+  if (el.maxL) el.maxL.style.color = getLeanColor(state.maxL); if (el.maxR) el.maxR.style.color = getLeanColor(state.maxR);
+}
       function frameLoop(ts) {
         const dt = state.lastFrameTs ? Math.min(0.05, (ts - state.lastFrameTs) / 1000) : 0.016; state.lastFrameTs = ts;
         setText('clock', new Date().toTimeString().slice(0, 8)); updateGpsIndicator();
